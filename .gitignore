@@ -1,0 +1,6 @@
+# Fichiers créés par le robot à chaque mise à jour (pas besoin de les garder dans Git)
+site/data.json
+site/img/
+__pycache__/
+.pytest_cache/
+.DS_Store

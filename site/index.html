@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FindsDrop</title>
+<meta name="description" content="Les trouvailles Hacoo des canaux Telegram, triées par catégorie.">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FindsDrop">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-64.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="titlebar">
+      <img class="logo" src="icons/icon-64.png" alt="" width="34" height="34">
+      <h1 id="title">Découvrir</h1>
+      <button class="iconbtn" id="openFilters" aria-label="Filtres">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        <span class="badge" id="filterBadge" hidden></span>
+      </button>
+    </div>
+    <p class="updated" id="updated">Chargement…</p>
+    <label class="search">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Marque, modèle…" autocomplete="off" aria-label="Rechercher">
+    </label>
+    <nav class="cats" id="cats" aria-label="Catégories"></nav>
+  </header>
+
+  <main id="main">
+    <div class="favbar" id="favbar" hidden>
+      <div class="seg" role="tablist" id="favSeg">
+        <button role="tab" data-v="all" aria-selected="true">Tous</button>
+        <button role="tab" data-v="fav" aria-selected="false">♥ Favoris</button>
+        <button role="tab" data-v="ok" aria-selected="false">Dispo en M</button>
+      </div>
+      <button class="link" id="copy">Copier la liste</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+    <div id="more" class="more"></div>
+    <div class="empty" id="empty" hidden>
+      <p class="e1" id="emptyTitle">Aucun article</p>
+      <p class="e2" id="emptyText">Essaie une autre catégorie ou une autre recherche.</p>
+    </div>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Sections">
+    <button data-tab="discover" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+      <span>Découvrir</span></button>
+    <button data-tab="new">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
+      <span>Nouveautés</span></button>
+    <button data-tab="mine">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      <span>Ma sélection</span></button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="grabber"></div>
+  <button class="close" data-close aria-label="Fermer">✕</button>
+  <div class="dimg"><img id="dImg" alt=""></div>
+  <div class="dbody">
+    <p class="dcat" id="dCat"></p>
+    <h2 id="dTitle"></h2>
+    <p class="dmeta" id="dMeta"></p>
+    <a class="primary" id="dGo" target="_blank" rel="noopener">Ouvrir dans Hacoo</a>
+    <div class="seg full" id="dStatus" role="group" aria-label="Statut">
+      <button data-v="ok">Dispo en M</button>
+      <button data-v="no">Pas dispo</button>
+      <button data-v="skip">Pas pour moi</button>
+    </div>
+    <button class="secondary" id="dFav">♡ Ajouter aux favoris</button>
+    <div class="dlinks" id="dLinks"></div>
+  </div>
+</section>
+
+<section class="sheet" id="filters" role="dialog" aria-modal="true" aria-labelledby="fTitle" hidden>
+  <div class="grabber"></div>
+  <div class="fhead"><h2 id="fTitle">Filtres</h2><button class="link" data-close>OK</button></div>
+  <div class="group">
+    <label class="row"><span>Masquer les articles écartés</span><input type="checkbox" id="hideDone" class="switch" checked></label>
+    <label class="row"><span>Trier par</span>
+      <select id="sort"><option value="date">Plus récents</option><option value="brand">Marque (A→Z)</option><option value="reposts">Les plus repostés</option></select></label>
+  </div>
+  <p class="ghead">Marques <button class="link small" id="clearBrands">Tout effacer</button></p>
+  <div class="brands" id="brands"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
