@@ -22,10 +22,10 @@ button{cursor:pointer}
 /* En-tête */
 .top{padding:calc(var(--safe-t) + 14px) 16px 6px;max-width:1100px;margin:0 auto}
 .titlebar{display:flex;align-items:center;gap:10px}
-.logo{border-radius:9px;flex:none}
+.logo{border-radius:9px;flex:none;box-shadow:0 0 0 .5px var(--sep)}
 h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0;flex:1}
-.iconbtn{position:relative;width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);color:var(--accent);display:grid;place-items:center}
-.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center}
+.iconbtn{position:relative;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 0 0 .5px var(--sep),0 1px 3px rgba(0,0,0,.08);display:grid;place-items:center}
+.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;display:grid;place-items:center}
 .updated{margin:4px 0 12px;color:var(--mute);font-size:15px}
 .search{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:11px;background:var(--fill);color:var(--mute)}
 .search input{flex:1;border:0;background:transparent;outline:0;font-size:17px;color:var(--ink);height:100%}
@@ -50,7 +50,7 @@ main{max-width:1100px;margin:0 auto;padding:6px 16px calc(96px + var(--safe-b))}
 .ph img[data-l]{opacity:0}
 .card[data-s=no] .ph,.card[data-s=skip] .ph{opacity:.4}
 .tag{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:600;background:rgba(255,255,255,.92);color:#000;backdrop-filter:blur(8px)}
-.tag.new{background:var(--accent);color:#fff}
+.tag.new{background:#fff;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .heart{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;display:grid;place-items:center}
 .ok{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:7px;background:var(--green);color:#fff;font-size:12px;font-weight:600}
 .ct{font-size:15px;font-weight:600;line-height:1.25;margin:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

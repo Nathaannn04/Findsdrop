@@ -1,28 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3EB4FF"/>
-      <stop offset="0.55" stop-color="#2A6BF2"/>
-      <stop offset="1" stop-color="#1B1F4D"/>
-    </linearGradient>
-    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0A1240" flood-opacity="0.32"/>
-    </filter>
-  </defs>
-  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
   <g transform="translate(500 505) scale(0.9) translate(-514 -452)">
-  <g filter="url(#sh)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
-    <!-- cintre -->
-    <path d="M410 372 L410 336 C410 304 436 280 468 280 C500 280 526 306 526 338 C526 366 506 388 480 394" stroke-width="40"/>
-    <path d="M410 372 L692 708 L128 708 Z" stroke-width="44"/>
-    <!-- trajectoire de l'avion -->
-    <path d="M560 560 C660 520 690 470 700 420" stroke-width="16" stroke-dasharray="2 34" opacity="0.85"/>
-  </g>
-  <g filter="url(#sh)">
+    <g fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round">
+      <!-- cintre -->
+      <path d="M410 372 L410 336 C410 304 436 280 468 280 C500 280 526 306 526 338 C526 366 506 388 480 394" stroke-width="40"/>
+      <path d="M410 372 L692 708 L128 708 Z" stroke-width="44"/>
+      <!-- trajectoire de l'avion -->
+      <path d="M560 560 C660 520 690 470 700 420" stroke-width="16" stroke-dasharray="2 34" opacity="0.55"/>
+    </g>
     <!-- avion en papier -->
-    <path d="M612 352 L900 196 L716 420 Z" fill="#FFFFFF"/>
-    <path d="M716 420 L900 196 L770 520 Z" fill="#E6EEFF"/>
-    <path d="M716 420 L770 520 L730 452 Z" fill="#9DB6F0"/>
+    <path d="M612 352 L900 196 L716 420 Z" fill="#000000"/>
+    <path d="M716 420 L900 196 L770 520 Z" fill="#3A3A3C"/>
+    <path d="M716 420 L770 520 L730 452 Z" fill="#8E8E93"/>
   </g>
-</g>
 </svg>
