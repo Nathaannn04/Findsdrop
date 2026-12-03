@@ -14,6 +14,9 @@ on:
   workflow_dispatch:            # bouton « Run workflow »
   push:
     branches: [main]
+    paths-ignore:               # une modif de documentation ne relance pas le robot
+      - "**.md"
+      - "docs/**"
 
 permissions:
   contents: read
