@@ -6,7 +6,7 @@ Les trouvailles Hacoo des canaux Telegram **Links Hacoo Crew** et **Hacoo Links 
 
 ```
 Telegram (pages publiques t.me/s/…)
-        │  chaque lundi, GitHub lance le robot
+        │  lundi et jeudi à 6 h (Paris), GitHub lance le robot
         ▼
 scraper/scrape.py ──► site/data.json + site/img/   (annonces des 5 derniers mois, classées)
         │
@@ -26,7 +26,7 @@ GitHub Pages publie le dossier site/  ──►  l'appli sur ton iPhone
 
 - **Ajouter un mot à une catégorie** : dans `config.json`, ajoute le mot espagnol dans la liste `words` de la catégorie.
 - **Ajouter un canal** : ajoute une ligne dans `channels`.
-- **Changer le jour de mise à jour** : modifie la ligne `cron` dans `.github/workflows/update.yml`.
+- **Changer les jours de mise à jour** : modifie les lignes `cron` dans `.github/workflows/update.yml` (les jours sont à la fin : 1 = lundi, 4 = jeudi). L'heure y est en UTC : 5 h UTC = 6 h à Paris l'hiver, 4 h UTC = 6 h l'été.
 - **Lancer une mise à jour tout de suite** : onglet *Actions* → *Mise à jour FindsDrop* → *Run workflow*.
 
 ## Lancer le robot sur un ordinateur (facultatif)

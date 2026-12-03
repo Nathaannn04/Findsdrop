@@ -1,11 +1,16 @@
 # Robot de mise à jour de FindsDrop.
-# Il se lance tout seul chaque lundi matin, quand tu modifies le code,
-# ou quand tu cliques sur « Run workflow » dans l'onglet Actions de GitHub.
+# Il se lance tout seul le lundi et le jeudi à 6 h (heure de Paris), quand tu
+# modifies le code, ou quand tu cliques sur « Run workflow » dans l'onglet Actions.
 name: Mise à jour FindsDrop
 
 on:
+  # GitHub ne connaît que l'heure UTC, qui ne change pas l'été. On prévoit donc
+  # deux créneaux, lundi (1) et jeudi (4) :
+  #   5 h UTC = 6 h à Paris en hiver   |   4 h UTC = 6 h à Paris en été
+  # L'étape « Vérifier l'heure de Paris » ne garde que le bon.
   schedule:
-    - cron: "0 5 * * 1"        # chaque lundi à 5 h UTC (6 h à Paris en hiver)
+    - cron: "0 4 * * 1,4"
+    - cron: "0 5 * * 1,4"
   workflow_dispatch:            # bouton « Run workflow »
   push:
     branches: [main]
@@ -20,7 +25,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.heure.outputs.run }}
+    steps:
+      - name: Vérifier l'heure de Paris
+        id: heure
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          # +0100 = heure d'hiver, +0200 = heure d'été
+          OFFSET=$(TZ=Europe/Paris date +%z)
+          RUN=true
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$OFFSET" = "+0100" ] && [ "$CRON" != "0 5 * * 1,4" ]; then RUN=false; fi
+            if [ "$OFFSET" = "+0200" ] && [ "$CRON" != "0 4 * * 1,4" ]; then RUN=false; fi
+          fi
+          echo "Décalage Paris : $OFFSET, créneau : ${CRON:-manuel}, on lance : $RUN"
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: check
+    if: needs.check.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
