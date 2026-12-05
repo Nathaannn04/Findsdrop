@@ -133,8 +133,7 @@ def fake(id_, text="", grouped=None, photo=True, date="2026-12-05T16:31:00+00:00
 def test_api_album_is_split_one_photo_per_line():
     import tg_api
     text = ("N-k sneakers y - https://c.onlyaff.app/AAA\nAddz S@mba sneakers y - https://c.onlyaff.app/BBB\n"
-            "R33b00k sneakers kids y - https://c.onlyaff.app/CCC\nHac00 channel - https://t.me/+jRTAcStkr8ZlM2M6\n"
-            "viwest14 promo for 1st order, Work on yep & hacoo")
+            "R33b00k sneakers kids y - https://c.onlyaff.app/CCC\nSee you tomorrow")
     album = [fake(101, text, grouped=7), fake(102, grouped=7), fake(103, grouped=7), fake(90, "Hola", photo=False)]
     recs = tg_api.to_records("yepexpress", album)
     assert len(recs) == 2 and recs[0]["num"] == 101 and recs[0]["nums"] == [101, 102, 103]
@@ -231,3 +230,24 @@ def test_more_yepexpress_abbreviations():
                    "ski mask bape": "accessoires", "hair dryer": "tech", "Palm Angels": "autres"}
     uug = scrape.decode_line("Uug boots y", ch)
     assert CC["nobrands"].search(uug)                       # UGG reste exclu
+
+
+def test_yepexpress_auto_posts_have_last_photo_second():
+    """Vérifié dans Telegram (post 84504) : photos = Asics, Samba, Bape, … alors que
+    les lignes sont Asics, Bape, …, Samba. Les posts écrits à la main sont dans l'ordre."""
+    import tg_api
+    lines = ["Asxz G3l Qu@ntum sneakers y", "B@pe Sh@rk St@ sneakers y", "TNF sneakers y", "Addz S@mba"]
+    text = "\n".join(f"{l} - https://c.onlyaff.app/L{i}" for i, l in enumerate(lines)) + \
+           "\nHac00 channel - https://t.me/+jRTAcStkr8ZlM2M6\nviwest14 promo for 1st order, Work on yep & hacoo"
+    album = [fake(84504, text, grouped=1)] + [fake(84505 + k, grouped=1) for k in range(3)]
+    items, _ = scrape.build_items(tg_api.to_records("yepexpress", album), CFG)
+    photo = {i["t"]: i["photo"] for i in items}
+    assert photo == {"Asics Gel Quantum sneakers": "tg:yepexpress:84504", "Adidas Samba": "tg:yepexpress:84505",
+                     "Bape Shark Sta sneakers": "tg:yepexpress:84506", "The North Face sneakers": "tg:yepexpress:84507"}
+    assert {i["t"]: i["id"] for i in items}["Adidas Samba"] == "yepexpress_84505"
+    # post écrit à la main (sans le pied « Hac00 channel ») : ordre normal
+    manual = [fake(84483, "LFC jacket - https://c.onlyaff.app/A\nfootball jersey - https://c.onlyaff.app/B\n"
+                          "ua jacket - https://c.onlyaff.app/C", grouped=2), fake(84484, grouped=2), fake(84485, grouped=2)]
+    items, _ = scrape.build_items(tg_api.to_records("yepexpress", manual), CFG)
+    assert {i["t"]: i["id"] for i in items} == {"LFC jacket": "yepexpress_84483", "Football jersey": "yepexpress_84484",
+                                                "Under Armour jacket": "yepexpress_84485"}

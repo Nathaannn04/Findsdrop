@@ -121,7 +121,8 @@
         "peg": "Pegasus",
         "nb": "New Balance",
         "vs": "Victoria's Secret"
-      }
+      },
+      "last_photo_second": "hac00 channel|viwest14 promo"
     }
   ],
   "months": 1,
@@ -762,5 +763,5 @@
     "Steve Madden",
     "Alexander McQueen=(alexander )?mc ?queen"
   ],
-  "_aide_channels": "Canaux lus. source 'web' (défaut) = page t.me/s publique ; 'api' = via le compte Telegram (secrets GitHub). Options : months (historique propre au canal, sinon « months » global), lang 'en' (titres en anglais), split_lines (1 article par ligne « article - lien »), dedupe 'link' (ne regroupe que les liens identiques), deleet (N1k3 -> Nike), aliases (abréviation regex -> marque), strip (texte à enlever). Un canal 'web' dont la page devient vide passe tout seul par l'API."
+  "_aide_channels": "Canaux lus. source 'web' (défaut) = page t.me/s publique ; 'api' = via le compte Telegram (secrets GitHub). Options : months (historique propre au canal, sinon « months » global), lang 'en' (titres en anglais), split_lines (1 article par ligne « article - lien »), dedupe 'link' (ne regroupe que les liens identiques), deleet (N1k3 -> Nike), aliases (abréviation regex -> marque), strip (texte à enlever). Un canal 'web' dont la page devient vide passe tout seul par l'API. last_photo_second (regex) : posts dont l'album met la photo de la dernière ligne en 2e position."
 }

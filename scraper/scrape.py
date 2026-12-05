@@ -202,12 +202,18 @@ def explode(m: dict, ch: dict) -> list[dict]:
         return [{"num": m["num"], "id": f'{m["ch"]}_{m["num"]}', "text": m["text"], "links": m["links"],
                  "photo": m["photo"]}]
     photos, nums = m.get("photos") or [], m.get("nums") or []
-    same = len(photos) == len(rows)
+    same = len(photos) == len(rows) and len(nums) == len(rows)
+    n = len(rows)
+    # Posts automatiques de Yepexpress : l'album est rangé « ligne 1, ligne 10,
+    # ligne 2, …, ligne 9 » (vérifié à la main sur plusieurs posts le 5 déc.)
+    rotate = same and n >= 3 and ch.get("last_photo_second") and re.search(ch["last_photo_second"], m["text"], re.I)
+    slot = (lambda j: 0 if j == 0 else 1 if j == n - 1 else j + 1) if rotate else (lambda j: j)
     out = []
     for i, ln in enumerate(rows):
-        num = nums[i] if same and len(nums) == len(rows) else m["num"]
+        num = nums[slot(i)] if same else m["num"]
         out.append({"num": num, "id": f'{m["ch"]}_{num}' + ("" if same or i == 0 else f"-{i}"),
-                    "text": re.sub(r"[\s\-–:]+$", "", URL_RE.sub(" ", ln)), "links": hacoo(ln), "photo": photos[i] if same else m["photo"]})
+                    "text": re.sub(r"[\s\-–:]+$", "", URL_RE.sub(" ", ln)), "links": hacoo(ln),
+                    "photo": photos[slot(i)] if same else m["photo"]})
     return out
 
 
