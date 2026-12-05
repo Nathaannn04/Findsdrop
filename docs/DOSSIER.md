@@ -78,7 +78,7 @@ haccocutylinks (groupe) ────┤
 | `site/sw.js` | Service worker : app = cache puis réseau, `data.json` = réseau d'abord, `img/` = cache. Cache `findsdrop-v1`. |
 | `site/manifest.webmanifest` + `site/icons/` | Installation PWA, icône iPhone = `icon-180.png`. |
 | `.github/workflows/update.yml` | Jobs `check` → `build` → `deploy`. |
-| `tests/test_scrape.py` + `tests/fixtures/` | 16 tests pytest ; fixtures = 3 vraies pages t.me + 1 page Vamos reconstruite d'après la vraie structure + `all_messages.json` (8 359 messages réels, juil.→déc. 2026) ; messages API simulés. |
+| `tests/test_scrape.py` + `tests/fixtures/` | 15 tests pytest ; fixtures = 3 vraies pages t.me + 1 page Vamos reconstruite d'après la vraie structure + `all_messages.json` (8 359 messages réels, juil.→déc. 2026) ; messages API simulés. |
 | `requirements.txt` | requests, beautifulsoup4, Pillow, pytest, Telethon (versions figées). |
 | `.gitignore` | Exclut `site/data.json` et `site/img/` (générés). |
 | `docs/DOSSIER.md` | Ce dossier (copie aussi dans le Projet claude.ai « findsdrop »). |
@@ -174,4 +174,4 @@ chaussures · sacs · lunettes · tech (High-tech et beauté) · souslinge · de
 |---|---|
 | 2 déc. 2026 | Besoin exprimé (joggings dispo). Export Telegram bloqué 24 h → passage par `t.me/s`. Hacoo = app only. V0 : Sheet de 316 joggings + galerie photo (artifacts). |
 | 3 déc. 2026 | Choix option A, iPhone, nom FindsDrop. Robot + appli PWA + logo + tests + workflow. Dépôt créé, autorisation GitHub de Claude, Pages activé. **V1 en ligne** (2 599 articles). Logo passé en noir sur blanc. Planning lundi + jeudi 6 h Paris. Dossier projet + instructions du Projet + `CLAUDE.md`. |
-| 5 déc. 2026 | **V2** : mise à jour **tous les matins** (lancement 7 h 30, en ligne vers 8 h). 3 canaux ajoutés : Vamos Hacoo Links (web), LINKS HACCO et Yepexpress (API Telegram avec le compte perso de Nathan, secrets GitHub). Yepexpress : 1 article par ligne avec sa photo, marques déguisées décodées, mots anglais. Links Hacoo Crew a coupé sa page web le jour même → passé en API (+ bascule automatique web → API). **Historique réduit à 1 mois pour tous** (demande de Nathan). Canal en panne = articles de la veille gardés. Heure de mise à jour dans l'appli. 16 tests. |
+| 5 déc. 2026 | **V2** : mise à jour **tous les matins** (lancement 7 h 30, en ligne vers 8 h). 3 canaux ajoutés : Vamos Hacoo Links (web), LINKS HACCO et Yepexpress (API Telegram avec le compte perso de Nathan, secrets GitHub). Yepexpress : 1 article par ligne avec sa photo, marques déguisées décodées, mots anglais. Links Hacoo Crew a coupé sa page web le jour même → passé en API (+ bascule automatique web → API). **Historique réduit à 1 mois pour tous** (demande de Nathan). Canal en panne = articles de la veille gardés. Heure de mise à jour dans l'appli. 15 tests. |
