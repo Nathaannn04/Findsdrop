@@ -5,10 +5,10 @@ Les trouvailles Hacoo de 5 canaux Telegram (**Links Hacoo Crew**, **Hacoo Links 
 ## Comment ça marche
 
 ```
-Telegram (pages publiques t.me/s/… + API Telegram pour Yepexpress et LINKS HACCO)
+Telegram (pages publiques t.me/s/… + API Telegram pour Links Hacoo Crew, Yepexpress et LINKS HACCO)
         │  tous les matins à 7 h 30 (Paris), GitHub lance le robot → en ligne vers 8 h
         ▼
-scraper/scrape.py ──► site/data.json + site/img/   (annonces des 5 derniers mois, classées)
+scraper/scrape.py ──► site/data.json + site/img/   (annonces du dernier mois, classées)
         │
         ▼
 GitHub Pages publie le dossier site/  ──►  l'appli sur ton iPhone

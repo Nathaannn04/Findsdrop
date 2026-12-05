@@ -3,7 +3,8 @@
   "channels": [
     {
       "id": "linkscrewfinds",
-      "name": "Links Hacoo Crew"
+      "name": "Links Hacoo Crew",
+      "source": "api"
     },
     {
       "id": "hacoolinksvip",
@@ -23,7 +24,6 @@
       "name": "Yepexpress",
       "source": "api",
       "lang": "en",
-      "months": 1,
       "split_lines": true,
       "dedupe": "link",
       "deleet": true,
@@ -94,7 +94,7 @@
       }
     }
   ],
-  "months": 5,
+  "months": 1,
   "max_pages_per_channel": 600,
   "exclude_words": [
     "mujer",
@@ -699,5 +699,5 @@
     "Steve Madden",
     "Alexander McQueen=(alexander )?mc ?queen"
   ],
-  "_aide_channels": "Canaux lus. source 'web' (défaut) = page t.me/s publique ; 'api' = via le compte Telegram (secrets GitHub). Options : months (historique propre au canal), lang 'en' (titres en anglais), split_lines (1 article par ligne « article - lien »), dedupe 'link' (ne regroupe que les liens identiques), deleet (N1k3 -> Nike), aliases (abréviation regex -> marque), strip (texte à enlever)."
+  "_aide_channels": "Canaux lus. source 'web' (défaut) = page t.me/s publique ; 'api' = via le compte Telegram (secrets GitHub). Options : months (historique propre au canal, sinon « months » global), lang 'en' (titres en anglais), split_lines (1 article par ligne « article - lien »), dedupe 'link' (ne regroupe que les liens identiques), deleet (N1k3 -> Nike), aliases (abréviation regex -> marque), strip (texte à enlever). Un canal 'web' dont la page devient vide passe tout seul par l'API."
 }

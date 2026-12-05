@@ -339,12 +339,21 @@ def main(argv=None):
     f = Fetcher()
 
     msgs, failed = [], []
+    api_chans = [ch for ch in cfg["channels"] if ch.get("source") == "api"]
     for ch in cfg["channels"]:
         if ch.get("source", "web") == "web":
             print(f"Lecture du canal {ch['name']} ({ch['id']})…")
-            msgs += crawl_channel(f, ch["id"], since_for(ch, cfg, now), cfg["max_pages_per_channel"])
+            try:
+                got = crawl_channel(f, ch["id"], since_for(ch, cfg, now), cfg["max_pages_per_channel"])
+            except Exception as e:
+                print(f"  ! {ch['id']} : {e}", file=sys.stderr)
+                got = []
+            if got:
+                msgs += got
+            else:  # page web vide ou coupée par le canal : on tente l'API Telegram
+                print(f"  ! {ch['id']} : page web vide → lecture par l'API", file=sys.stderr)
+                api_chans.append(ch)
 
-    api_chans = [ch for ch in cfg["channels"] if ch.get("source") == "api"]
     if api_chans:
         import tg_api
         if tg_api.available():

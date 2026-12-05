@@ -165,17 +165,32 @@ def test_api_channels_skipped_without_secrets_and_previous_items_kept(tmp_path, 
     (tmp_path / "config.json").write_text(json.dumps(cfg))
     prev = {"items": [{"id": "yepexpress_1", "ch": "yepexpress", "t": "Nike sneakers", "m": "Nike", "c": "chaussures",
                        "d": "2026-12-01", "l": "L", "o": [], "post": "P", "n": 1, "img": "img/yepexpress_1.jpg"},
-                      {"id": "linkscrewfinds_1", "ch": "linkscrewfinds", "t": "X", "m": "X", "c": "autres",
+                      {"id": "hacoolinksvip_1", "ch": "hacoolinksvip", "t": "X", "m": "X", "c": "autres",
                        "d": "2026-12-01", "l": "L", "o": [], "post": "P", "n": 1, "img": None}]}
     (tmp_path / "prev.json").write_text(json.dumps(prev))
     scrape.main(["--out", str(tmp_path / "site"), "--config", str(tmp_path / "config.json"),
                  "--previous", str(tmp_path / "prev.json"), "--no-images"])
     data = json.loads((tmp_path / "site" / "data.json").read_text())
     assert [i["id"] for i in data["items"]] == ["yepexpress_1"]
-    assert set(data["stats"]["canaux_en_panne"]) == {"yepexpress", "haccocutylinks"}
+    assert set(data["stats"]["canaux_en_panne"]) == {"yepexpress", "haccocutylinks", "linkscrewfinds"}
     assert all(set(c) == {"id", "name"} for c in data["channels"])
 
 
 def test_daily_schedule_is_8am_paris():
     wf = (ROOT / ".github" / "workflows" / "update.yml").read_text()
     assert '"30 5 * * *"' in wf and '"30 6 * * *"' in wf
+
+
+def test_web_channel_that_goes_empty_falls_back_to_api(tmp_path, monkeypatch):
+    for k in ("TG_API_ID", "TG_API_HASH", "TG_SESSION"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(scrape, "crawl_channel", lambda *a, **k: [])
+    cfg = dict(CFG, channels=[{"id": "hacoolinksvip", "name": "VIP"}])
+    (tmp_path / "config.json").write_text(json.dumps(cfg))
+    scrape.main(["--out", str(tmp_path / "site"), "--config", str(tmp_path / "config.json"), "--no-images"])
+    data = json.loads((tmp_path / "site" / "data.json").read_text())
+    assert data["stats"]["canaux_en_panne"] == ["hacoolinksvip"]
+
+
+def test_one_month_everywhere():
+    assert CFG["months"] == 1 and not any("months" in c for c in CFG["channels"])
