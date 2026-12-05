@@ -206,7 +206,7 @@ def explode(m: dict, ch: dict) -> list[dict]:
     out = []
     for i, ln in enumerate(rows):
         num = nums[i] if same and len(nums) == len(rows) else m["num"]
-        out.append({"num": num, "id": f'{m["ch"]}_{num}' + ("" if num != m["num"] or i == 0 else f"-{i}"),
+        out.append({"num": num, "id": f'{m["ch"]}_{num}' + ("" if same or i == 0 else f"-{i}"),
                     "text": re.sub(r"[\s\-–:]+$", "", URL_RE.sub(" ", ln)), "links": hacoo(ln), "photo": photos[i] if same else m["photo"]})
     return out
 

@@ -117,7 +117,8 @@ def crawl(channels: list[dict], since_of) -> dict:
 # ----------------------------------------------------------------- photos ----
 def _best_size(sizes, width: int):
     """La plus petite version de la photo qui fait au moins `width` px de large."""
-    sized = [s for s in sizes or [] if getattr(s, "w", 0)]
+    sized = [s for s in sizes or [] if getattr(s, "w", 0) and getattr(s, "type", None)
+             and type(s).__name__ != "PhotoPathSize"]
     if not sized:
         return None
     big = [s for s in sized if s.w >= width]
@@ -141,10 +142,17 @@ async def _download(refs: list[str], width: int, workers: int) -> dict:
             async def one(m):
                 async with sem:
                     try:
-                        sizes = m.photo.sizes if m.photo else m.document.thumbs
-                        data = await client.download_media(m, file=bytes, thumb=_best_size(sizes, width))
+                        sizes = m.photo.sizes if m.photo else (m.document.thumbs if m.document else None)
+                        best = _best_size(sizes, width)
+                        if best is None:  # pas de miniature (sans ça, on téléchargerait une vidéo entière)
+                            return
+                        # on passe le « type » de la taille (« x », « y »…) : Telethon ignore
+                        # silencieusement les tailles « progressives » passées comme objet
+                        data = await client.download_media(m, file=bytes, thumb=best.type)
                         if data:
                             out[f"tg:{ch}:{m.id}"] = data
+                        else:
+                            print(f"  ! photo {ch}/{m.id} : vide", file=sys.stderr)
                     except Exception as e:
                         print(f"  ! photo {ch}/{m.id} : {e}", file=sys.stderr)
             await asyncio.gather(*(one(m) for m in msgs))

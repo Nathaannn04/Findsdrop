@@ -194,3 +194,40 @@ def test_web_channel_that_goes_empty_falls_back_to_api(tmp_path, monkeypatch):
 
 def test_one_month_everywhere():
     assert CFG["months"] == 1 and not any("months" in c for c in CFG["channels"])
+
+
+def test_photo_size_choice_works_with_progressive_photos():
+    """Bug du 5 déc. : Telethon ignorait les tailles « progressives » passées
+    comme objet → 1 900 photos manquantes. On passe maintenant leur type."""
+    import tg_api
+    from telethon import types
+    from telethon.client.downloads import DownloadMethods
+    sizes = [types.PhotoStrippedSize(type="i", bytes=b"x"), types.PhotoSize(type="m", w=320, h=320, size=9000),
+             types.PhotoSizeProgressive(type="x", w=800, h=800, sizes=[1000, 5000, 20000]),
+             types.PhotoSizeProgressive(type="y", w=1280, h=1280, sizes=[2000, 9000, 60000])]
+    best = tg_api._best_size(sizes, 360)
+    assert best.type == "x"
+    assert DownloadMethods._get_thumb(sizes, best.type) is sizes[2]     # ce que Telethon téléchargera
+    assert tg_api._best_size([], 360) is None
+
+
+def test_caption_on_last_photo_keeps_clean_ids():
+    import tg_api
+    text = "asx suit - https://c.onlyaff.app/AAA\nPr0digdy jersey - https://c.onlyaff.app/BBB"
+    recs = tg_api.to_records("yepexpress", [fake(84471, grouped=3), fake(84472, text, grouped=3)])
+    items, _ = scrape.build_items(recs, CFG)
+    assert sorted(i["id"] for i in items) == ["yepexpress_84471", "yepexpress_84472"]
+    assert {i["l"]: i["photo"] for i in items} == {"https://c.onlyaff.app/AAA": "tg:yepexpress:84471",
+                                                   "https://c.onlyaff.app/BBB": "tg:yepexpress:84472"}
+
+
+def test_more_yepexpress_abbreviations():
+    import re
+    ch = dict(chan("yepexpress"))
+    ch["_aliases"] = [(re.compile(r"(?<![\w@$])(?:" + rx + r")(?![\w@$])", re.I), n) for rx, n in ch["aliases"].items()]
+    got = {raw: scrape.categorize(scrape.first_line(scrape.decode_line(raw, ch)), CC, "en")
+           for raw in ["Smb", "alr mx 90", "aj 1 low", "ski mask bape", "hair dryer", "Palm Angels"]}
+    assert got == {"Smb": "chaussures", "alr mx 90": "chaussures", "aj 1 low": "chaussures",
+                   "ski mask bape": "accessoires", "hair dryer": "tech", "Palm Angels": "autres"}
+    uug = scrape.decode_line("Uug boots y", ch)
+    assert CC["nobrands"].search(uug)                       # UGG reste exclu

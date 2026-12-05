@@ -90,7 +90,37 @@
         "vmr": "Vomero",
         "j0rd@n": "Jordan",
         "a1r m@x": "Air Max",
-        "a1r f0rce": "Air Force"
+        "a1r f0rce": "Air Force",
+        "smb": "Samba",
+        "uug|u u g": "UGG",
+        "yeezzyy|yez": "Yeezy",
+        "a ?j": "Air Jordan",
+        "alr": "Air",
+        "mx": "Max",
+        "apl": "Apple",
+        "shx": "Shox",
+        "mnd": "Mind",
+        "sauc": "Saucony",
+        "slomon": "Salomon",
+        "bad bun|bad bo": "Bad Bunny",
+        "numrs": "Numeris",
+        "dnks?": "Dunk",
+        "mcq": "Alexander McQueen",
+        "tmbl": "Timberland",
+        "gg ?d ?b|ggd b": "Golden Goose",
+        "0n cld": "On Cloud",
+        "onitsuk": "Onitsuka Tiger",
+        "reebk": "Reebok",
+        "undr arm": "Under Armour",
+        "lnvn": "Lanvin",
+        "stv mdn": "Steve Madden",
+        "up ?tmp": "Uptempo",
+        "mizun": "Mizuno",
+        "sttyzssy": "Stussy",
+        "kay": "Kayano",
+        "peg": "Pegasus",
+        "nb": "New Balance",
+        "vs": "Victoria's Secret"
       }
     }
   ],
@@ -134,7 +164,11 @@
     "\\bskirts?\\b",
     "\\bbras?\\b",
     "\\bheels\\b",
-    "\\btoddler\\b"
+    "\\btoddler\\b",
+    "christmas",
+    "decorative",
+    "remote car",
+    "\\belf\\b"
   ],
   "exclude_brands": [
     "white fox",
@@ -274,7 +308,6 @@
         "numeris",
         "quant ?360",
         "\\bkayano",
-        "gel[- ]",
         "\\b(990|991|992|993|530|550|574|327|9060|1906|2002r?|740)\\b",
         "air ?zoom",
         "mexico 66",
@@ -284,7 +317,25 @@
         "medalist",
         "be right back",
         "dunk",
-        "t-?rex"
+        "t-?rex",
+        "premiata",
+        "vectiv",
+        "\\bxt ?6",
+        "\\bsta\\b",
+        "shadowturf",
+        "\\bmind\\b",
+        "\\bair (\\d|t\\b|bw)",
+        "\\bair \\w+ ?\\d{2}\\b",
+        "\\b(90|95|97)\\b air",
+        "rc ?56",
+        "5030",
+        "\\b204 ?l\\b",
+        "peg(asus)? trail",
+        "\\btotal 90\\b",
+        "kukini",
+        "numeris",
+        "\\bnocta\\b",
+        "\\bgel\\b"
       ],
       "words_en": [
         "sneakers?",
@@ -384,7 +435,16 @@
         "smart ?ring",
         "smart ?watch",
         "\\bcologne\\b",
-        "airpods"
+        "airpods",
+        "hair ?dryer",
+        "tablet",
+        "gamepad",
+        "controller",
+        "nintendo",
+        "switch",
+        "console",
+        "tangle teezer",
+        "air ?pods"
       ]
     },
     {
@@ -539,7 +599,8 @@
         "cardigans?",
         "\\bknit",
         "jumpers?",
-        "fleece"
+        "fleece",
+        "pullover"
       ]
     },
     {
@@ -615,7 +676,9 @@
         "\\bcases?\\b",
         "earrings?",
         "balaclava",
-        "jewel"
+        "jewel",
+        "ski ?mask",
+        "\\bmask\\b"
       ]
     }
   ],
