@@ -251,3 +251,11 @@ def test_yepexpress_auto_posts_have_last_photo_second():
     items, _ = scrape.build_items(tg_api.to_records("yepexpress", manual), CFG)
     assert {i["t"]: i["id"] for i in items} == {"LFC jacket": "yepexpress_84483", "Football jersey": "yepexpress_84484",
                                                 "Under Armour jacket": "yepexpress_84485"}
+
+
+def test_yepexpress_junk_after_link_is_removed():
+    import re
+    ch = dict(chan("yepexpress"))
+    ch["_aliases"] = [(re.compile(r"(?<![\w@$])(?:" + rx + r")(?![\w@$])", re.I), n) for rx, n in ch["aliases"].items()]
+    t = scrape.first_line(scrape.decode_line("D1or sneakers - link 7000 Spreadsheet Link The best spreadsheet\nhttps://c.onlyaff.app/x", ch))
+    assert t == "Dior sneakers"

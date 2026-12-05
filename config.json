@@ -27,7 +27,7 @@
       "split_lines": true,
       "dedupe": "link",
       "deleet": true,
-      "strip": "\\s(y|kids)$|(^|\\s)\\d{2} size\\b",
+      "strip": "(?m)\\s(y|kids)$|(^|\\s)\\d{2} size\\b|\\s-\\s*link\\b.*$",
       "aliases": {
         "n-?k": "Nike",
         "addz|ads": "Adidas",
