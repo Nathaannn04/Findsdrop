@@ -1,5 +1,5 @@
 // FindsDrop — logique de l'application.
-// Les données viennent de data.json (créé chaque semaine par le robot).
+// Les données viennent de data.json (créé chaque matin par le robot).
 // Tes favoris et statuts sont enregistrés sur ton téléphone (localStorage).
 {
   const $ = (s) => document.querySelector(s);
@@ -60,10 +60,16 @@
     const ph = el('div', 'ph');
     if (x.img) { const im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = ''; im.dataset.l = '1'; im.onload = () => im.removeAttribute('data-l'); im.src = x.img; ph.append(im); }
     if (x.d >= newSince) ph.append(el('span', 'tag new', 'Nouveau'));
-    if (s.f) ph.append(el('span', 'heart', '♥'));
-    if (s.s === 'ok') ph.append(el('span', 'ok', 'Dispo M'));
+    marks(b, ph, s);
     b.append(ph, el('p', 'ct', x.t), el('p', 'cm', `${x.m} · ${fmtDate(x.d)}`));
     return b;
+  }
+  // pastilles ♥ et « Dispo M » d'une carte (posées à la création, mises à jour en place)
+  function marks(b, ph, s) {
+    ph.querySelectorAll('.heart, .ok').forEach((e) => e.remove());
+    if (s.s) b.dataset.s = s.s; else delete b.dataset.s;
+    if (s.f) ph.append(el('span', 'heart', '♥'));
+    if (s.s === 'ok') ph.append(el('span', 'ok', 'Dispo M'));
   }
   function renderMore() {
     const g = $('#grid'); const frag = document.createDocumentFragment();
@@ -75,15 +81,35 @@
     renderCats(B);
     ui.list = ui.cat === 'all' ? L : L.filter((x) => x.c === ui.cat);
     ui.shown = 0; $('#grid').textContent = ''; renderMore();
+    renderCount();
+    const nf = ui.brands.size + (ui.sort !== 'date' ? 1 : 0) + (ui.hide ? 0 : 1);
+    $('#filterBadge').hidden = !nf; $('#filterBadge').textContent = nf;
+    if (!keepScroll) window.scrollTo({ top: 0 });
+  }
+  function renderCount() {
     $('#count').textContent = `${ui.list.length} article${ui.list.length > 1 ? 's' : ''}`;
     const empty = ui.list.length === 0; $('#empty').hidden = !empty;
     if (empty) {
       $('#emptyTitle').textContent = ui.tab === 'mine' ? 'Rien ici pour l’instant' : 'Aucun article';
       $('#emptyText').textContent = ui.tab === 'mine' ? 'Touche un article puis ♡ ou « Dispo en M » pour le retrouver ici.' : 'Essaie une autre catégorie, une autre recherche ou enlève des filtres.';
     }
-    const nf = ui.brands.size + (ui.sort !== 'date' ? 1 : 0) + (ui.hide ? 0 : 1);
-    $('#filterBadge').hidden = !nf; $('#filterBadge').textContent = nf;
-    if (!keepScroll) window.scrollTo({ top: 0 });
+  }
+  // Après la fiche d'un article : on met à jour SA carte, sans reconstruire la
+  // liste (sinon on revient en haut — bug du 5 déc.). Si l'article ne doit plus
+  // être affiché (« Pas pour moi », retiré des favoris dans Ma sélection…), on
+  // enlève juste sa carte : la page ne bouge pas.
+  function syncCard(x) {
+    if (!x) return;
+    const cat = ui.cat;
+    const { B, L } = compute();
+    renderCats(B);
+    if (ui.cat !== cat) { render(); return; }          // la catégorie s'est vidée
+    const node = [...$('#grid').children].find((c) => c.dataset.id === x.id);
+    if (L.includes(x)) { if (node) marks(node, node.querySelector('.ph'), st(x.id)); return; }
+    const i = ui.list.indexOf(x);
+    if (i >= 0) { ui.list.splice(i, 1); if (i < ui.shown) ui.shown -= 1; }
+    node?.remove();
+    renderCount();
   }
   new IntersectionObserver((es) => { if (es[0].isIntersecting && ui.shown < ui.list.length) renderMore(); }, { rootMargin: '800px' }).observe($('#more'));
 
@@ -107,9 +133,17 @@
   let qt; $('#q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { ui.q = e.target.value.trim(); render(); }, 150); });
 
   // ---------- feuilles ----------
-  let openSheet = null, lastFocus = null;
+  let openSheet = null, lastFocus = null, filtersBefore = '';
+  const filterKey = () => JSON.stringify([[...ui.brands].sort(), ui.hide, ui.sort]);
   function showSheet(id) { lastFocus = document.activeElement; openSheet = $(id); $('#scrim').hidden = false; openSheet.hidden = false; document.body.style.overflow = 'hidden'; openSheet.querySelector('[data-close], button')?.focus({ preventScroll: true }); }
-  function closeSheet() { if (!openSheet) return; openSheet.hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; openSheet = null; lastFocus?.focus?.({ preventScroll: true }); render(true); }
+  function closeSheet() {
+    if (!openSheet) return;
+    const which = openSheet.id;
+    openSheet.hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; openSheet = null;
+    lastFocus?.focus?.({ preventScroll: true });
+    if (which === 'detail') syncCard(cur);                         // la page reste où elle était
+    else if (filterKey() !== filtersBefore) render();              // nouveaux filtres : nouvelle liste, depuis le haut
+  }
   $('#scrim').addEventListener('click', closeSheet);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheet));
@@ -153,7 +187,7 @@
     top.forEach(([m, n]) => { const b = el('button'); b.dataset.m = m; b.setAttribute('aria-pressed', ui.brands.has(m)); b.append(m); b.append(el('span', 'n', String(n))); box.append(b); });
     $('#hideDone').checked = ui.hide; $('#sort').value = ui.sort;
   }
-  $('#openFilters').addEventListener('click', () => { fillFilters(); showSheet('#filters'); });
+  $('#openFilters').addEventListener('click', () => { filtersBefore = filterKey(); fillFilters(); showSheet('#filters'); });
   $('#brands').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.dataset.m; ui.brands.has(m) ? ui.brands.delete(m) : ui.brands.add(m); b.setAttribute('aria-pressed', ui.brands.has(m)); });
   $('#clearBrands').addEventListener('click', () => { ui.brands.clear(); fillFilters(); });
   $('#hideDone').addEventListener('change', (e) => { ui.hide = e.target.checked; });

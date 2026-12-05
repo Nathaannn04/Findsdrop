@@ -75,9 +75,10 @@ haccocutylinks (groupe) ────┤
 | `scraper/tg_login.py` | Script à lancer **une fois par Nathan** (Codespaces) pour créer la clé `TG_SESSION`. |
 | `scraper/render_icons.py` | `site/icons/logo.svg` → PNG 64/180/192/512 (Playwright + Pillow, à lancer en local). |
 | `site/index.html` `app.js` `style.css` | L'appli (vanilla JS, aucune dépendance). |
-| `site/sw.js` | Service worker : app = cache puis réseau, `data.json` = réseau d'abord, `img/` = cache. Cache `findsdrop-v1`. |
+| `site/sw.js` | Service worker : app = cache puis réseau, `data.json` = réseau d'abord, `img/` = cache. Cache appli `findsdrop-v2` (**à incrémenter à chaque modif de l'appli**), cache photos `findsdrop-v1-img` (fixe). |
 | `site/manifest.webmanifest` + `site/icons/` | Installation PWA, icône iPhone = `icon-180.png`. |
 | `.github/workflows/update.yml` | Jobs `check` → `build` → `deploy`. |
+| `tests/test_app_ui.py` | 3 tests de l'appli sur écran iPhone 13 (Playwright) : position gardée en fermant une fiche, carte masquée retirée sans saut, filtres. Sautés automatiquement sur GitHub (Playwright non installé). |
 | `tests/test_scrape.py` + `tests/fixtures/` | 20 tests pytest ; fixtures = 3 vraies pages t.me + 1 page Vamos reconstruite d'après la vraie structure + `all_messages.json` (8 359 messages réels, juil.→déc. 2026) ; messages API simulés. |
 | `requirements.txt` | requests, beautifulsoup4, Pillow, pytest, Telethon (versions figées). |
 | `.gitignore` | Exclut `site/data.json` et `site/img/` (générés). |
@@ -135,12 +136,13 @@ chaussures · sacs · lunettes · tech (High-tech et beauté) · souslinge · de
 - **En-tête** : « N articles · mis à jour aujourd'hui / hier / le dim. 6 déc. à 07:52 » (heure ajoutée en V2).
 - **Stockage** : `localStorage['findsdrop-v1'] = { "<id>": {"f":true, "s":"ok|no|skip"} }`, par appareil (pas de synchro).
 - **Performance** : rendu par paquets de 48 + IntersectionObserver, images `loading=lazy`.
+- **Fermer une fiche ne fait plus remonter la page** (bug corrigé le 5 déc.) : avant, la fermeture reconstruisait toute la liste… avec seulement les 48 premières cartes → retour en haut. Maintenant `syncCard` met à jour **la seule carte** concernée (♥, « Dispo M ») ou la retire si elle ne doit plus s'afficher. La feuille Filtres ne reconstruit la liste (et ne remonte en haut) que si un filtre a changé. **Règle : ne jamais appeler `render()` après une action sur un seul article.**
 - **Design (tokens)** : fond `#f2f2f7`/`#000`, cartes `#fff`/`#1c1c1e`, accent `#007aff`, vert `#34c759`, rouge `#ff3b30`, rayon 14 px, police `-apple-system`. Mode sombre automatique.
 
 ## 10. Méthode de travail pour Claude (important)
 
 - **Copie locale** : le dossier `/home/claude/findsdrop` peut ne plus exister d'une session à l'autre → `add_repo` (owner `Nathaannn04`, repo `findsdrop`, accès push) puis cloner. Remote : `https://github.com/Nathaannn04/Findsdrop`.
-- **Avant de pousser** : `python -m pytest -q tests` ; pour l'appli, tester en local (`python -m http.server --directory site`) avec Playwright en profil « iPhone 13 » et vérifier l'absence d'erreur JS ; montrer une capture à Nathan si c'est visuel.
+- **Avant de pousser** : `python -m pytest -q tests` (inclut les tests iPhone si Playwright est installé) ; pour l'appli, tester en local (`python -m http.server --directory site`) avec Playwright en profil « iPhone 13 » et vérifier l'absence d'erreur JS ; montrer une capture à Nathan si c'est visuel.
 - **Pousser** : `git -c push.negotiate=true push origin main` (un premier échec « commit_refs_rules » s'est résolu au 2e essai). Messages de commit en français.
 - **Suivre un run** : `gh api repos/Nathaannn04/Findsdrop/actions/runs?per_page=3` puis `…/runs/<id>/jobs` ; logs via `…/actions/jobs/<job>/logs` **seulement une fois le job terminé** ; relancer : `gh api -X POST …/actions/workflows/update.yml/dispatches -f ref=main`. L'API Pages (`/pages`) est **bloquée** par le proxy → les réglages GitHub se font par Nathan.
 - **Le bac à sable de Claude n'accède pas à t.me** (liste blanche). Pour des pages de test, utiliser Claude in Chrome sur l'ordi de Nathan (`fetch('/s/<canal>')` depuis un onglet t.me ; **lire le HTML via fetch, pas le DOM de l'onglet : Chrome traduit automatiquement la page en français**). Les sorties de l'outil JS sont tronquées vers 1 000 caractères et celles contenant des URL à paramètres sont bloquées → résumer/découper dans le navigateur. Nathan est connecté à web.telegram.org dans Chrome : utile pour **lire** Yepexpress / LINKS HACCO (ne jamais rien y envoyer).
@@ -176,3 +178,4 @@ chaussures · sacs · lunettes · tech (High-tech et beauté) · souslinge · de
 | 3 déc. 2026 | Choix option A, iPhone, nom FindsDrop. Robot + appli PWA + logo + tests + workflow. Dépôt créé, autorisation GitHub de Claude, Pages activé. **V1 en ligne** (2 599 articles). Logo passé en noir sur blanc. Planning lundi + jeudi 6 h Paris. Dossier projet + instructions du Projet + `CLAUDE.md`. |
 | 5 déc. 2026 | **V2** : mise à jour **tous les matins** (lancement 7 h 30, en ligne vers 8 h). 3 canaux ajoutés : Vamos Hacoo Links (web), LINKS HACCO et Yepexpress (API Telegram avec le compte perso de Nathan, secrets GitHub). Yepexpress : 1 article par ligne avec sa photo, marques déguisées décodées, mots anglais. Links Hacoo Crew a coupé sa page web le jour même → passé en API (+ bascule automatique web → API). **Historique réduit à 1 mois pour tous** (demande de Nathan). Canal en panne = articles de la veille gardés. Heure de mise à jour dans l'appli. 15 tests. |
 | 5 déc. 2026 (soir) | Secrets Telegram ajoutés par Nathan (Codespaces + `tg_login.py`). 1er run complet : **7 726 articles** (Yepexpress 6 025, LINKS HACCO 756, Links Hacoo Crew 605, Vamos 242, VIP 98), ≈ 20 min (photos). Corrigé ensuite : photos « progressives » non téléchargées, suffixe d'id inutile, ≈ 30 abréviations Yepexpress en plus (Smb, Alr Mx, Aj, Uug…), objets de Noël/jouets télécommandés exclus. Ordre des photos des posts automatiques Yepexpress corrigé (photo de la dernière ligne en 2e). 20 tests. |
+| 5 déc. 2026 (nuit) | Bug signalé par Nathan : fermer un article ramenait en haut de la liste. Corrigé (mise à jour de la seule carte) + 3 tests iPhone qui échouaient sur l'ancienne version. Cache appli → `findsdrop-v2`. |
