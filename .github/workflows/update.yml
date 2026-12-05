@@ -1,16 +1,18 @@
 # Robot de mise à jour de FindsDrop.
-# Il se lance tout seul le lundi et le jeudi à 6 h (heure de Paris), quand tu
-# modifies le code, ou quand tu cliques sur « Run workflow » dans l'onglet Actions.
+# Il se lance tout seul TOUS LES MATINS à 7 h 30 (heure de Paris) pour que l'appli
+# soit à jour vers 8 h, quand tu modifies le code, ou quand tu cliques sur
+# « Run workflow » dans l'onglet Actions.
 name: Mise à jour FindsDrop
 
 on:
   # GitHub ne connaît que l'heure UTC, qui ne change pas l'été. On prévoit donc
-  # deux créneaux, lundi (1) et jeudi (4) :
-  #   5 h UTC = 6 h à Paris en hiver   |   4 h UTC = 6 h à Paris en été
-  # L'étape « Vérifier l'heure de Paris » ne garde que le bon.
+  # deux créneaux chaque jour :
+  #   6 h 30 UTC = 7 h 30 à Paris en hiver   |   5 h 30 UTC = 7 h 30 à Paris en été
+  # L'étape « Vérifier l'heure de Paris » ne garde que le bon. Le robot met
+  # ≈ 12 min et GitHub démarre souvent avec 5 à 20 min de retard → en ligne vers 8 h.
   schedule:
-    - cron: "0 4 * * 1,4"
-    - cron: "0 5 * * 1,4"
+    - cron: "30 5 * * *"
+    - cron: "30 6 * * *"
   workflow_dispatch:            # bouton « Run workflow »
   push:
     branches: [main]
@@ -30,6 +32,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      actions: write             # pour « Garder le robot actif » (voir plus bas)
     outputs:
       run: ${{ steps.heure.outputs.run }}
     steps:
@@ -43,11 +47,20 @@ jobs:
           OFFSET=$(TZ=Europe/Paris date +%z)
           RUN=true
           if [ "$EVENT" = "schedule" ]; then
-            if [ "$OFFSET" = "+0100" ] && [ "$CRON" != "0 5 * * 1,4" ]; then RUN=false; fi
-            if [ "$OFFSET" = "+0200" ] && [ "$CRON" != "0 4 * * 1,4" ]; then RUN=false; fi
+            if [ "$OFFSET" = "+0100" ] && [ "$CRON" != "30 6 * * *" ]; then RUN=false; fi
+            if [ "$OFFSET" = "+0200" ] && [ "$CRON" != "30 5 * * *" ]; then RUN=false; fi
           fi
           echo "Décalage Paris : $OFFSET, créneau : ${CRON:-manuel}, on lance : $RUN"
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
+
+      # GitHub met en pause les tâches planifiées d'un dépôt sans commit depuis
+      # 60 jours. On « réactive » le robot à chaque passage pour éviter ça.
+      - name: Garder le robot actif
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"
 
   build:
     needs: check
@@ -78,7 +91,14 @@ jobs:
           restore-keys: photos-
 
       - name: Collecter les annonces Telegram
-        run: python scraper/scrape.py --out site
+        env:
+          # Clés du compte Telegram (Settings → Secrets and variables → Actions).
+          # Sans elles, Yepexpress et LINKS HACCO sont ignorés, le reste marche.
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+        # --previous : si un canal est en panne, on garde ses articles de la veille
+        run: python scraper/scrape.py --out site --previous "https://nathaannn04.github.io/Findsdrop/data.json"
 
       - name: Préparer le site
         uses: actions/configure-pages@v5

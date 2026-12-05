@@ -174,7 +174,11 @@
     ITEMS = d.items.map((x) => ({ ...x, _n: norm(x.t + ' ' + x.m) }));
     const up = new Date(d.updated);
     const ref = new Date(up); ref.setDate(ref.getDate() - NEW_DAYS); newSince = ref.toISOString().slice(0, 10);
-    $('#updated').textContent = `${ITEMS.length} articles · mis à jour le ${up.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+    // « aujourd'hui à 07:52 », « hier à 07:52 » ou « le dim. 6 déc. à 07:52 »
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const ago = Math.round((day(new Date()) - day(up)) / 864e5);
+    const when = ago === 0 ? 'aujourd’hui' : ago === 1 ? 'hier' : 'le ' + up.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    $('#updated').textContent = `${ITEMS.length} articles · mis à jour ${when} à ${up.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
     render();
   }).catch(() => { $('#updated').textContent = 'Impossible de charger les articles. Vérifie ta connexion.'; });
 

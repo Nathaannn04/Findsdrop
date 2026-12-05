@@ -8,6 +8,90 @@
     {
       "id": "hacoolinksvip",
       "name": "Hacoo Links VIP"
+    },
+    {
+      "id": "hacoo_hacco_links_enlaces",
+      "name": "Vamos Hacoo Links"
+    },
+    {
+      "id": "haccocutylinks",
+      "name": "LINKS HACCO",
+      "source": "api"
+    },
+    {
+      "id": "yepexpress",
+      "name": "Yepexpress",
+      "source": "api",
+      "lang": "en",
+      "months": 1,
+      "split_lines": true,
+      "dedupe": "link",
+      "deleet": true,
+      "strip": "\\s(y|kids)$|(^|\\s)\\d{2} size\\b",
+      "aliases": {
+        "n-?k": "Nike",
+        "addz|ads": "Adidas",
+        "asxz?": "Asics",
+        "n ?bb": "New Balance",
+        "gldn gss": "Golden Goose",
+        "am1r1": "Amiri",
+        "am1": "Ami Paris",
+        "h00k@": "Hoka",
+        "m1zun0": "Mizuno",
+        "pr3m1at@": "Premiata",
+        "s@uc0n7": "Saucony",
+        "d1es3l": "Diesel",
+        "altr": "Altra",
+        "v3j@": "Veja",
+        "mrtns?": "Dr. Martens",
+        "fog": "Fear of God",
+        "styzzssyy|stuss": "Stussy",
+        "st0ne|stn": "Stone Island",
+        "scffrs": "Scuffers",
+        "cp": "C.P. Company",
+        "sprm|sup": "Supreme",
+        "cld cltr": "Cold Culture",
+        "mnclr|mnc": "Moncler",
+        "cg": "Canada Goose",
+        "rl": "Ralph Lauren",
+        "napaj": "Napapijri",
+        "syn@": "Syna World",
+        "c@sa": "Casablanca",
+        "p@ta": "Patagonia",
+        "b@pe": "Bape",
+        "cdg": "Comme des Garçons",
+        "acn": "Acne Studios",
+        "crtz|crz": "Corteiz",
+        "pr@da": "Prada",
+        "palm": "Palm Angels",
+        "ua": "Under Armour",
+        "off": "Off-White",
+        "au1r7": "Autry",
+        "r3prsnt": "Represent",
+        "u u g": "UGG",
+        "h3rms": "Hermès",
+        "stv mddn": "Steve Madden",
+        "tmbr": "Timberland",
+        "tnf": "The North Face",
+        "m1u": "Miu Miu",
+        "m marg": "Maison Margiela",
+        "r33b00k": "Reebok",
+        "mc qu3+n": "Alexander McQueen",
+        "gu3ss": "Guess",
+        "h@nsen": "Helly Hansen",
+        "ess": "Essentials",
+        "brkn": "Broken Planet",
+        "lngcmp": "Longchamp",
+        "crht": "Carhartt",
+        "yz": "Yeezy",
+        "0n1tsuk@": "Onitsuka Tiger",
+        "spzl": "Spezial",
+        "dnk": "Dunk",
+        "vmr": "Vomero",
+        "j0rd@n": "Jordan",
+        "a1r m@x": "Air Max",
+        "a1r f0rce": "Air Force"
+      }
     }
   ],
   "months": 5,
@@ -41,7 +125,16 @@
     "lip gloss",
     "maquillaje",
     "mary jane",
-    "alaia"
+    "alaia",
+    "\\bkids?\\b",
+    "\\bwom[ae]n'?s?\\b",
+    "\\bgirls?\\b",
+    "\\bladies\\b",
+    "\\bdress(es)?\\b",
+    "\\bskirts?\\b",
+    "\\bbras?\\b",
+    "\\bheels\\b",
+    "\\btoddler\\b"
   ],
   "exclude_brands": [
     "white fox",
@@ -147,7 +240,64 @@
         "bailarin",
         "army run",
         "jellyfish",
-        "sabot"
+        "sabot",
+        "america.?s cup",
+        "prada cup",
+        "\\bcup\\b",
+        "galaxy",
+        "\\bcurb\\b",
+        "stan smith",
+        "out of (the )?office",
+        "prime ?x",
+        "\\bzx ?\\d",
+        "kyrie",
+        "pegasus",
+        "p-?6000",
+        "dublin",
+        "cortez",
+        "whisper",
+        "uptempo",
+        "mizuno",
+        "\\baf ?1\\b",
+        "vapormax",
+        "adimule",
+        "altamesa",
+        "premier road",
+        "ava rover",
+        "acg mountain",
+        "ghost sprint",
+        "bad bunny",
+        "initiator",
+        "speedcat",
+        "\\bsl ?72",
+        "spezial",
+        "numeris",
+        "quant ?360",
+        "\\bkayano",
+        "gel[- ]",
+        "\\b(990|991|992|993|530|550|574|327|9060|1906|2002r?|740)\\b",
+        "air ?zoom",
+        "mexico 66",
+        "p-?6000",
+        "\\bv ?5 ?rnr",
+        "stan smith",
+        "medalist",
+        "be right back",
+        "dunk",
+        "t-?rex"
+      ],
+      "words_en": [
+        "sneakers?",
+        "shoes?",
+        "\\bboots?\\b",
+        "slippers?",
+        "slides?",
+        "sandals?",
+        "clogs?",
+        "loafers?",
+        "trainers?",
+        "\\bmules?\\b",
+        "crocs"
       ]
     },
     {
@@ -162,6 +312,15 @@
         "neceser",
         "tote",
         "\\bbolsas?\\b"
+      ],
+      "words_en": [
+        "\\bbags?\\b",
+        "backpacks?",
+        "\\btote",
+        "crossbody",
+        "duffel",
+        "handbags?",
+        "pouch"
       ]
     },
     {
@@ -169,6 +328,11 @@
       "label": "Lunettes",
       "words": [
         "gafas"
+      ],
+      "words_en": [
+        "sunglasses",
+        "glasses",
+        "eyewear"
       ]
     },
     {
@@ -195,7 +359,7 @@
         "stanley",
         "owala",
         "perfume",
-        "colonia",
+        "^colonia\\b|colonia (de |para )?hombre",
         "sol de janeiro",
         "rhode",
         "kiko",
@@ -207,7 +371,20 @@
         "l.or[eé]al",
         "rare beauty",
         "smeg",
-        "botella"
+        "botella",
+        "samsung"
+      ],
+      "words_en": [
+        "earbuds",
+        "headphones",
+        "perfumes?",
+        "fragrance",
+        "speakers?",
+        "chargers?",
+        "smart ?ring",
+        "smart ?watch",
+        "\\bcologne\\b",
+        "airpods"
       ]
     },
     {
@@ -218,7 +395,14 @@
         "calzoncillos",
         "calcetines",
         "b[oó]xer",
-        "ropa interior"
+        "ropa interior",
+        "calc[ie]n?etes"
+      ],
+      "words_en": [
+        "boxers?",
+        "\\bsocks?\\b",
+        "underwear",
+        "briefs"
       ]
     },
     {
@@ -228,6 +412,11 @@
         "tirantes",
         "sin mangas",
         "\\btank\\b"
+      ],
+      "words_en": [
+        "\\btank",
+        "sleeveless",
+        "singlet"
       ]
     },
     {
@@ -239,6 +428,10 @@
         "\\bshorts?\\b",
         "ba[ñn]ador",
         "swim"
+      ],
+      "words_en": [
+        "\\bshorts?\\b",
+        "swim"
       ]
     },
     {
@@ -248,6 +441,10 @@
         "conjunto",
         "\\bset\\b",
         "pack ropa"
+      ],
+      "words_en": [
+        "\\bsets?\\b",
+        "two.?piece"
       ]
     },
     {
@@ -258,6 +455,13 @@
         "jogger",
         "jogging",
         "pantal[oó]n(es)? (de )?(ch[aá]ndal|deportivo|largo)"
+      ],
+      "words_en": [
+        "track ?suits?",
+        "\\bsuits?\\b",
+        "sweat ?pants",
+        "track ?pants",
+        "joggers?"
       ]
     },
     {
@@ -268,6 +472,13 @@
         "vaquero",
         "\\bjeans?\\b",
         "cargo"
+      ],
+      "words_en": [
+        "\\bpants\\b",
+        "trousers",
+        "\\bjeans?\\b",
+        "cargos?",
+        "denim"
       ]
     },
     {
@@ -289,6 +500,18 @@
         "gore-?tex",
         "blazer",
         "sobrecamisa"
+      ],
+      "words_en": [
+        "jackets?",
+        "\\bcoats?\\b",
+        "puffers?",
+        "\\bvests?\\b",
+        "gilets?",
+        "windbreakers?",
+        "parkas?",
+        "bombers?",
+        "overshirt",
+        "down jacket"
       ]
     },
     {
@@ -302,8 +525,20 @@
         "polar",
         "c[aá]rdigan",
         "punto",
-        "half zip",
+        "half.?zip",
         "forro",
+        "fleece"
+      ],
+      "words_en": [
+        "hoodies?",
+        "sweatshirts?",
+        "sweaters?",
+        "\\bzip\\b",
+        "quarter.?zip",
+        "crew ?necks?",
+        "cardigans?",
+        "\\bknit",
+        "jumpers?",
         "fleece"
       ]
     },
@@ -315,6 +550,16 @@
         "\\bpolos?\\b",
         "camisa",
         "equipaci[oó]n"
+      ],
+      "words_en": [
+        "t.?shirts?",
+        "\\btees?\\b",
+        "\\bshirts?\\b",
+        "\\bpolos?\\b",
+        "jerseys?",
+        "long ?sleeves?",
+        "\\blongs?\\b",
+        "\\bkits?\\b"
       ]
     },
     {
@@ -350,6 +595,27 @@
         "swatch",
         "joyas",
         "pins?\\b"
+      ],
+      "words_en": [
+        "\\bhats?\\b",
+        "\\bcaps?\\b",
+        "beanies?",
+        "scarf",
+        "scarves",
+        "belts?",
+        "wallets?",
+        "\\brings?\\b",
+        "necklaces?",
+        "bracelets?",
+        "\\bwatch(es)?\\b",
+        "gloves",
+        "keychains?",
+        "\\bchains?\\b",
+        "card.?holders?",
+        "\\bcases?\\b",
+        "earrings?",
+        "balaclava",
+        "jewel"
       ]
     }
   ],
@@ -428,6 +694,10 @@
     "Maison Kitsuné=maison kitsun",
     "Real Sociedad",
     "Apple",
-    "Bottega Veneta"
-  ]
+    "Cold Culture",
+    "Dr. Martens=dr\\.? ?martens",
+    "Steve Madden",
+    "Alexander McQueen=(alexander )?mc ?queen"
+  ],
+  "_aide_channels": "Canaux lus. source 'web' (défaut) = page t.me/s publique ; 'api' = via le compte Telegram (secrets GitHub). Options : months (historique propre au canal), lang 'en' (titres en anglais), split_lines (1 article par ligne « article - lien »), dedupe 'link' (ne regroupe que les liens identiques), deleet (N1k3 -> Nike), aliases (abréviation regex -> marque), strip (texte à enlever)."
 }

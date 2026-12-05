@@ -1,12 +1,12 @@
 # FindsDrop
 
-Les trouvailles Hacoo des canaux Telegram **Links Hacoo Crew** et **Hacoo Links VIP**, triées par catégorie, avec photo, dans une appli installable sur iPhone.
+Les trouvailles Hacoo de 5 canaux Telegram (**Links Hacoo Crew**, **Hacoo Links VIP**, **Vamos Hacoo Links**, **LINKS HACCO**, **Yepexpress**), triées par catégorie, avec photo, dans une appli installable sur iPhone.
 
 ## Comment ça marche
 
 ```
-Telegram (pages publiques t.me/s/…)
-        │  lundi et jeudi à 6 h (Paris), GitHub lance le robot
+Telegram (pages publiques t.me/s/… + API Telegram pour Yepexpress et LINKS HACCO)
+        │  tous les matins à 7 h 30 (Paris), GitHub lance le robot → en ligne vers 8 h
         ▼
 scraper/scrape.py ──► site/data.json + site/img/   (annonces des 5 derniers mois, classées)
         │
@@ -18,6 +18,8 @@ GitHub Pages publie le dossier site/  ──►  l'appli sur ton iPhone
 |---|---|
 | `config.json` | **Les réglages** : canaux, nombre de mois, catégories, mots exclus, marques. C'est le fichier à modifier en premier. |
 | `scraper/scrape.py` | Le robot : lit les canaux, range les articles, télécharge les photos. |
+| `scraper/tg_api.py` | Lecture des canaux sans page web (via ton compte Telegram, secrets GitHub `TG_API_ID`, `TG_API_HASH`, `TG_SESSION`). |
+| `scraper/tg_login.py` | À lancer une seule fois pour créer la clé `TG_SESSION`. |
 | `site/` | L'application (HTML, CSS, JavaScript) + logo et icônes. |
 | `.github/workflows/update.yml` | L'automatisation : quand et comment le robot tourne. |
 | `tests/` | Les tests qui vérifient le robot avant chaque mise à jour. |
@@ -25,8 +27,8 @@ GitHub Pages publie le dossier site/  ──►  l'appli sur ton iPhone
 ## Modifier quelque chose
 
 - **Ajouter un mot à une catégorie** : dans `config.json`, ajoute le mot espagnol dans la liste `words` de la catégorie.
-- **Ajouter un canal** : ajoute une ligne dans `channels`.
-- **Changer les jours de mise à jour** : modifie les lignes `cron` dans `.github/workflows/update.yml` (les jours sont à la fin : 1 = lundi, 4 = jeudi). L'heure y est en UTC : 5 h UTC = 6 h à Paris l'hiver, 4 h UTC = 6 h l'été.
+- **Ajouter un canal** : ajoute une ligne dans `channels` (`"source": "api"` si sa page t.me/s/… est vide ou si c'est un groupe ; options expliquées dans `_aide_channels`).
+- **Changer l'heure de mise à jour** : modifie les 2 lignes `cron` dans `.github/workflows/update.yml` **et** les 2 tests de l'étape « Vérifier l'heure de Paris ». L'heure y est en UTC : 6 h 30 UTC = 7 h 30 à Paris l'hiver, 5 h 30 UTC = 7 h 30 l'été.
 - **Lancer une mise à jour tout de suite** : onglet *Actions* → *Mise à jour FindsDrop* → *Run workflow*.
 
 ## Lancer le robot sur un ordinateur (facultatif)

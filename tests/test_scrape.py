@@ -70,3 +70,112 @@ def test_whole_history_mostly_classified():
     items, _ = scrape.build_items(msgs, CFG)
     autres = sum(1 for i in items if i["c"] == "autres")
     assert len(items) > 2000 and autres / len(items) < 0.03
+
+
+# ------------------------------------------------ nouveaux canaux (déc. 2026) ----
+from types import SimpleNamespace as NS  # noqa: E402
+import datetime as dt  # noqa: E402
+
+
+def chan(cid):
+    return next(c for c in CFG["channels"] if c["id"] == cid)
+
+
+def test_vamos_page_titles_links_and_photos():
+    msgs, before = scrape.parse_page((FIX / "hacoo_hacco_links_enlaces_latest.html").read_text())
+    assert before == 6417 and len(msgs) == 7
+    items, stats = scrape.build_items(msgs, CFG)
+    t = {i["t"]: i for i in items}
+    assert set(t) == {"Sudadera Fred Perry", "Calzoncillos Ralph Lauren", "Camisa Ralph Lauren", "Prada America's Cup",
+                      "Chandal Syna World x Nike", "Bufanda Acne Studios"}
+    assert stats["sans_lien"] == 1                      # le message « Cupón de descuento »
+    cup = t["Prada America's Cup"]
+    assert cup["l"] == "https://c.onlyaff.app/f78JkH" and cup["o"] == []      # le lien « Errores de precio » est ignoré
+    assert cup["id"] == "hacoo_hacco_links_enlaces_6423" and cup["c"] == "chaussures"
+    assert cup["photo"] == "https://cdn4.telesco.pe/file/p6423_0.jpg"
+    assert t["Chandal Syna World x Nike"]["c"] == "joggings" and t["Chandal Syna World x Nike"]["m"] == "Syna World"
+
+
+def test_group_titles_are_cleaned():
+    cc = CC
+    assert scrape.first_line("THE NORTH FACE (28€)(varios colores)(Por dentro tienen forro polar)\nhttps://c.onlyaff.app/x") == "THE NORTH FACE"
+    assert scrape.first_line("Lanvin Curb |Yepexpress y HACOO (varios colores)") == "Lanvin Curb"
+    assert scrape.first_line("On Cloud Tilt en Hacoo ENLACE OCULTO, el producto correcto es el de la imagen") == "On Cloud Tilt"
+    assert scrape.first_line("ADIDAS “Superstar” (25€)(+6 Colores)") == "ADIDAS Superstar"
+    # pas de type dans le titre : on regarde le reste de l'annonce
+    assert scrape.categorize("THE NORTH FACE", cc, more="(varios colores)(Por dentro tienen forro polar)") == "pulls"
+    assert scrape.categorize("Lanvin Curb", cc) == "chaussures"
+
+
+def test_yepexpress_decoding_and_english_categories():
+    ch = dict(chan("yepexpress"))
+    import re
+    ch["_aliases"] = [(re.compile(r"(?<![\w@$])(?:" + rx + r")(?![\w@$])", re.I), n) for rx, n in ch["aliases"].items()]
+    cases = {"N-k J0rd@n 14 sneakers y": ("Nike Jordan 14 sneakers", "chaussures", "Nike"),
+             "Am1r1 Sk3l sneakers y": ("Amiri Skel sneakers", "chaussures", "Amiri"),
+             "Pr0digdy jersey": ("Prodigdy jersey", "tshirts", "Prodigdy"),
+             "St0ne sweatshirt": ("Stone Island sweatshirt", "pulls", "Stone Island"),
+             "jacket cg": ("Jacket Canada Goose", "vestes", "Canada Goose"),
+             "asx suit": ("Asics suit", "joggings", "Asics"),
+             "N bb 90-60 sneakers y": ("New Balance 90-60 sneakers", "chaussures", "New Balance"),
+             "Am1r1 MA-1 sneakers y": ("Amiri MA-1 sneakers", "chaussures", "Amiri"),
+             "Casual sandals y": ("Casual sandals", "chaussures", "Sans marque")}
+    for raw, (title, cat, brand) in cases.items():
+        t = scrape.first_line(scrape.decode_line(raw, ch))
+        assert (t, scrape.categorize(t, CC, "en"), scrape.brand_of(t, CC, "en")) == (title, cat, brand), raw
+
+
+def fake(id_, text="", grouped=None, photo=True, date="2026-12-05T16:31:00+00:00", entities=()):
+    return NS(id=id_, message=text, grouped_id=grouped, photo=NS(sizes=[]) if photo else None, document=None,
+              date=dt.datetime.fromisoformat(date), action=None, get_entities_text=lambda: list(entities))
+
+
+def test_api_album_is_split_one_photo_per_line():
+    import tg_api
+    text = ("N-k sneakers y - https://c.onlyaff.app/AAA\nAddz S@mba sneakers y - https://c.onlyaff.app/BBB\n"
+            "R33b00k sneakers kids y - https://c.onlyaff.app/CCC\nHac00 channel - https://t.me/+jRTAcStkr8ZlM2M6\n"
+            "viwest14 promo for 1st order, Work on yep & hacoo")
+    album = [fake(101, text, grouped=7), fake(102, grouped=7), fake(103, grouped=7), fake(90, "Hola", photo=False)]
+    recs = tg_api.to_records("yepexpress", album)
+    assert len(recs) == 2 and recs[0]["num"] == 101 and recs[0]["nums"] == [101, 102, 103]
+    assert recs[0]["photos"] == ["tg:yepexpress:101", "tg:yepexpress:102", "tg:yepexpress:103"]
+    items, stats = scrape.build_items(recs, CFG)
+    by = {i["l"]: i for i in items}
+    assert set(by) == {"https://c.onlyaff.app/AAA", "https://c.onlyaff.app/BBB"}   # la ligne « kids » est exclue
+    assert stats["exclus"] == 1 and stats["sans_lien"] == 1
+    samba = by["https://c.onlyaff.app/BBB"]
+    assert samba["t"] == "Adidas Samba sneakers" and samba["c"] == "chaussures" and samba["m"] == "Adidas"
+    assert samba["id"] == "yepexpress_102" and samba["photo"] == "tg:yepexpress:102"   # 2e ligne = 2e photo
+    assert samba["post"] == "https://t.me/yepexpress/102"
+
+
+def test_api_links_hidden_behind_words_are_found():
+    import tg_api
+    m = fake(5, "Sudadera Corteiz\nENLACE", entities=[(NS(url="https://c.onlyaff.app/ZZZ"), "ENLACE")])
+    rec = tg_api.to_records("haccocutylinks", [m])[0]
+    assert rec["links"] == ["https://c.onlyaff.app/ZZZ"]
+    items, _ = scrape.build_items([rec], CFG)
+    assert items[0]["id"] == "haccocutylinks_5" and items[0]["c"] == "pulls"
+
+
+def test_api_channels_skipped_without_secrets_and_previous_items_kept(tmp_path, monkeypatch):
+    for k in ("TG_API_ID", "TG_API_HASH", "TG_SESSION"):
+        monkeypatch.delenv(k, raising=False)
+    cfg = dict(CFG, channels=[c for c in CFG["channels"] if c.get("source") == "api"])
+    (tmp_path / "config.json").write_text(json.dumps(cfg))
+    prev = {"items": [{"id": "yepexpress_1", "ch": "yepexpress", "t": "Nike sneakers", "m": "Nike", "c": "chaussures",
+                       "d": "2026-12-01", "l": "L", "o": [], "post": "P", "n": 1, "img": "img/yepexpress_1.jpg"},
+                      {"id": "linkscrewfinds_1", "ch": "linkscrewfinds", "t": "X", "m": "X", "c": "autres",
+                       "d": "2026-12-01", "l": "L", "o": [], "post": "P", "n": 1, "img": None}]}
+    (tmp_path / "prev.json").write_text(json.dumps(prev))
+    scrape.main(["--out", str(tmp_path / "site"), "--config", str(tmp_path / "config.json"),
+                 "--previous", str(tmp_path / "prev.json"), "--no-images"])
+    data = json.loads((tmp_path / "site" / "data.json").read_text())
+    assert [i["id"] for i in data["items"]] == ["yepexpress_1"]
+    assert set(data["stats"]["canaux_en_panne"]) == {"yepexpress", "haccocutylinks"}
+    assert all(set(c) == {"id", "name"} for c in data["channels"])
+
+
+def test_daily_schedule_is_8am_paris():
+    wf = (ROOT / ".github" / "workflows" / "update.yml").read_text()
+    assert '"30 5 * * *"' in wf and '"30 6 * * *"' in wf
